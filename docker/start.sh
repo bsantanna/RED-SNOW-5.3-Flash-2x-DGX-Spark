@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Start RED-SNOW-5.3-Flash on two DGX Sparks in Docker: rank 1 on $WORKER, then rank 0 here (the API).
-#   docker/start.sh [restart]        (normally through ../start_with_env.sh, which sets the env)
+#   docker/start.sh [restart]        (normally through ../start.sh, which sets the env)
 #   DRY_RUN=1 docker/start.sh        print every docker command; nothing is built, created or started
 # Steps: preflight → image (build here, ship to the worker) → link → NFS volumes on the worker → launch →
 # /health → smoke request → summary. A rank that exits during startup fails the start (containers are left for

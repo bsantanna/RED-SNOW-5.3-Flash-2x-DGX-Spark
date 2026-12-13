@@ -2,9 +2,9 @@
 # RED-SNOW-5.3-Flash (EXL3 SAGE 4.91bpw), TP=2 on two DGX Sparks (rank 0: this machine, the API; rank 1: WORKER), entirely in Docker.
 # Edit the settings below; anything exported in your shell wins over them. Defaults: docker/config.sh.
 #
-#   ./start_with_env.sh                 build/ship the image if needed, start both ranks, wait for /health
-#   ./start_with_env.sh restart         stop, then start
-#   DRY_RUN=1 ./start_with_env.sh       print every docker command; change nothing
+#   ./start.sh                          build/ship the image if needed, start both ranks, wait for /health
+#   ./start.sh restart                  stop, then start
+#   DRY_RUN=1 ./start.sh                print every docker command; change nothing
 #   ./stop.sh                           stop both ranks, save logs to ~/.cache/redsnow53/logs
 #   ./stop.sh --purge                   also remove rank 1's NFS volumes and the images on both nodes
 #

@@ -17,7 +17,7 @@ OpenAI-compatible API, with everything inside Docker.
 - **Weights:** stored once, on rank 0. Rank 1 reads them over NFS on the QSFP link.
 
 ```bash
-./start_with_env.sh          # build/ship the image if needed, start both ranks, wait for the API (~4 min)
+./start.sh                   # build/ship the image if needed, start both ranks, wait for the API (~4 min)
 curl http://<rank0>:8888/v1/models
 ./stop.sh                    # stop both ranks, keep their logs
 ```
@@ -72,7 +72,7 @@ sudo nmcli con add type ethernet ifname enp1s0f1np1 con-name qsfp \
   ipv4.method manual ipv4.addresses 10.100.0.2/24 802-3-ethernet.mtu 9000
 ```
 
-Check what the start will see with `DRY_RUN=1 ./start_with_env.sh`: it prints a `link:` line with both ends. The
+Check what the start will see with `DRY_RUN=1 ./start.sh`: it prints a `link:` line with both ends. The
 rendezvous port (29741) and the NFS share are not authenticated: keep the link private.
 
 ### 3. Share the weights with rank 1 (rank 0, once)
@@ -89,9 +89,9 @@ sudo exportfs -ra
 Use your own paths and rank 1's link IP. `anonuid`/`anongid` should be the owner of the files on rank 0 (`id -u`,
 `id -g`). If a share is missing or unreadable, the start stops and prints the exact line to add.
 
-### 4. Configure (`start_with_env.sh`)
+### 4. Configure (`start.sh`)
 
-Edit the top of `start_with_env.sh`. Anything you export in the shell wins over the file, and the file wins over
+Edit the top of `start.sh`. Anything you export in the shell wins over the file, and the file wins over
 the defaults in `docker/config.sh`.
 
 | Setting | Default | Meaning |
@@ -118,8 +118,8 @@ none; the engine's switches are in the fork's
 ### 5. Start
 
 ```bash
-DRY_RUN=1 ./start_with_env.sh      # optional: print every docker command, change nothing
-./start_with_env.sh
+DRY_RUN=1 ./start.sh    # optional: print every docker command, change nothing
+./start.sh
 ```
 
 The first start builds the image on rank 0, which takes tens of minutes: CUDA kernels for `sm_121`, xgrammar and
@@ -165,7 +165,7 @@ toward `max_tokens`, so leave room for both.
 ## Operate
 
 ```bash
-./start_with_env.sh restart                        # stop, then start
+./start.sh restart                                 # stop, then start
 ./stop.sh                                          # stop both ranks, save their logs, remove the containers
 ./stop.sh --purge                                  # also remove rank 1's NFS volumes and the images on both nodes
 docker logs -f redsnow53-tf                        # rank 0
@@ -194,10 +194,10 @@ The engine sets aside a fixed number of streams (requests decoding at once), eac
   follow-ups skip prefill.
 
 The default is 2 streams with a 274,432-token window (67 × 4,096; the model allows 1,048,576). Set `PARALLEL` and
-`CONTEXT` in `start_with_env.sh`, or for one start:
+`CONTEXT` in `start.sh`, or for one start:
 
 ```bash
-PARALLEL=8 CONTEXT=65536 ./start_with_env.sh restart
+PARALLEL=8 CONTEXT=65536 ./start.sh restart
 ```
 
 Measured with this engine commit (bare-metal, 2026-10-31, fp8 KV, 6 GiB reserve per rank). The short TTFT is a
@@ -234,7 +234,7 @@ TTFT, concurrency, needle recall) see the upstream [Headline numbers](https://gi
 
 | File | Role |
 |---|---|
-| `start_with_env.sh` | your settings; runs `docker/start.sh` |
+| `start.sh` | your settings; runs `docker/start.sh` |
 | `stop.sh` | runs `docker/stop.sh` |
 | `docker/config.sh` | defaults, link detection, each rank's `docker run` arguments |
 | `docker/start.sh`, `docker/stop.sh` | the lifecycle above |
@@ -318,7 +318,7 @@ repository [justincasey/RED-SNOW-5.3-Flash-2x-DGX-Spark](https://github.com/just
   - vcruz305's ExLlamaV3 fork was the parity oracle for this port.
 - [z-lab/dflash](https://github.com/z-lab/dflash), MIT: the DFlash drafter architecture.
 
-**Docker recipe** (`start_with_env.sh`, `stop.sh`, `docker/`)
+**Docker recipe** (`start.sh`, `stop.sh`, `docker/`)
 
 - [MiaAI-Lab's GLM-5.3-Flash-1210-DGX-Spark](https://github.com/MiaAI-Lab/GLM-5.3-Flash-1210-DGX-Spark) by
   [Mia's AI Lab](https://huggingface.co/Mia-AiLab) (MiaAI-Lab), Apache-2.0.
@@ -328,7 +328,7 @@ repository [justincasey/RED-SNOW-5.3-Flash-2x-DGX-Spark](https://github.com/just
     pinned to 2.30.7.
   - **Followed, not copied:** the lifecycle follows MiaAI-Lab's recipes, though no other code is taken from them. That
     covers one labelled container per Spark, rank 1 started over ssh, its weights through a read-only NFS docker
-    volume, logs saved before a container is removed, and a `start_with_env.sh` entry point.
+    volume, logs saved before a container is removed, and a `start.sh` entry point.
 - The link detection and rank launch in `docker/config.sh` port this repository's `native/cluster.sh` (`fabric()`,
   `start_rank()`, `engine_env()`) unchanged in logic.
 - In the image:
@@ -366,5 +366,5 @@ repository [justincasey/RED-SNOW-5.3-Flash-2x-DGX-Spark](https://github.com/just
   - **CC BY-NC-ND 4.0 for the DFlash2 drafter:** research and non-commercial use only; commercial licensing:
     contact@inco.ai.
 
-  `start_with_env.sh` ships with `ACCEPT_DFLASH2_LICENSE=yes`. Leaving it set means you accept those terms. With
+  `start.sh` ships with `ACCEPT_DFLASH2_LICENSE=yes`. Leaving it set means you accept those terms. With
   `DRAFTS=off` the drafter is neither needed nor read.

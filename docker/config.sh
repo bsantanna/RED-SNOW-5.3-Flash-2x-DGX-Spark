@@ -1,5 +1,5 @@
 # RED-SNOW-5.3-Flash docker layer: defaults and helpers, sourced by docker/start.sh and docker/stop.sh.
-# Precedence: exported environment > start_with_env.sh (which exports with ${VAR:-...}) > the defaults below.
+# Precedence: exported environment > start.sh (which exports with ${VAR:-...}) > the defaults below.
 # Sourcing has no side effects: no ssh, no docker, no files.
 
 REPO_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -43,7 +43,7 @@ SSH_OPTS=(-o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout
 
 rs_log() { printf '[redsnow53] %s %s\n' "$(date +%H:%M:%S)" "$*" >&2; }
 rs_die() { rs_log "error: $*"; exit 1; }
-need_worker() { [[ -n $WORKER ]] || rs_die "set WORKER (rank 1's ssh target, e.g. user@spark-b) in start_with_env.sh"; }
+need_worker() { [[ -n $WORKER ]] || rs_die "set WORKER (rank 1's ssh target, e.g. user@spark-b) in start.sh"; }
 
 # wsh CMD...: run CMD on the worker, each argument arriving exactly as given
 wsh() { ssh "${SSH_OPTS[@]}" "$WORKER" -- "$(printf '%q ' "$@")"; }
