@@ -4,3 +4,4 @@ __pycache__/
 bench/books/
 bench/longctx_prompts.json
 bench/runs/
+docs/

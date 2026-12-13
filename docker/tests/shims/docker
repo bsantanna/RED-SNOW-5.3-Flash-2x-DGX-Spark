@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Fake docker: logs "WHERE=<local|worker> docker <args>", prints $SHIM_DIR/<where>.docker.<a1>.<a2> (or .<a1>) when it
+# exists and exits with the matching .rc file's content (default 0). `load` drains stdin.
+w=${WHERE:-local}
+printf 'WHERE=%s docker %s\n' "$w" "$*" >> "$SHIM_LOG"
+[[ ${1:-} == load ]] && cat > /dev/null
+f=$SHIM_DIR/$w.docker.${1:-}.${2:-}
+[[ -e $f || -e $f.rc ]] || f=$SHIM_DIR/$w.docker.${1:-}
+[[ -f $f ]] && cat "$f"
+[[ -f $f.rc ]] && exit "$(cat "$f.rc")"
+exit 0

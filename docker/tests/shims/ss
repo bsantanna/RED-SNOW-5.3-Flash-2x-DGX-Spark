@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Fake ss: prints $SHIM_DIR/<local|worker>.ss if present (a LISTEN line means the port is taken), else nothing.
+printf 'WHERE=%s ss %s\n' "${WHERE:-local}" "$*" >> "$SHIM_LOG"
+[[ -f $SHIM_DIR/${WHERE:-local}.ss ]] && cat "$SHIM_DIR/${WHERE:-local}.ss"
+exit 0

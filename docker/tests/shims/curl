@@ -1,0 +1,6 @@
+#!/usr/bin/env bash
+# Fake curl: logs the call, prints $SHIM_DIR/curl.out if present, exits with $SHIM_DIR/curl.rc (default 0).
+printf 'WHERE=%s curl %s\n' "${WHERE:-local}" "$*" >> "$SHIM_LOG"
+[[ -f $SHIM_DIR/curl.out ]] && cat "$SHIM_DIR/curl.out"
+[[ -f $SHIM_DIR/curl.rc ]] && exit "$(cat "$SHIM_DIR/curl.rc")"
+exit 0

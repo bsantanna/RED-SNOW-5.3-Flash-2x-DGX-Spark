@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Fake ssh: drops options and the host, logs "ssh <host> <command>", runs the command with WHERE=worker so the
+# docker/ss/curl shims answer as the worker. stdin passes through (docker save | ssh ... docker load).
+while [[ ${1:-} == -* && ${1:-} != -- ]]; do
+  case $1 in -o|-i|-p|-l|-F) shift 2 ;; *) shift ;; esac
+done
+host=$1; shift
+[[ ${1:-} == -- ]] && shift
+printf 'ssh %s %s\n' "$host" "$*" >> "$SHIM_LOG"
+[[ -f $SHIM_DIR/ssh.rc ]] && exit "$(cat "$SHIM_DIR/ssh.rc")"
+WHERE=worker exec bash -c "$*"
